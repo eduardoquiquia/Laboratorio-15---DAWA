@@ -4,8 +4,8 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'ProductStore',
-  description: 'Gestión de productos',
+  title: 'Mini Marketplace',
+  description: 'Catálogo de productos tecnológicos',
 };
 
 export default function RootLayout({
@@ -15,9 +15,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es">
-      <body className="min-h-screen flex flex-col bg-gray-100">
+      <body className="flex min-h-screen flex-col bg-blanco">
         <Navbar />
-        <main className="flex-1 bg-gray-100">
+        <main className="flex-1 bg-blanco">
           {children}
         </main>
         <Footer />

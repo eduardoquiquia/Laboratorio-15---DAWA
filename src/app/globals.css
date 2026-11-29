@@ -1,26 +1,75 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Paleta del Mini Marketplace (única fuente de color de la interfaz):
+ *  - blanco   Blanco Puro          → fondo general
+ *  - plata    Plata / Gris Claro    → tarjetas, contenedores, formularios, banners
+ *  - carbon   Negro Carbón          → títulos y encabezados
+ *  - platino  Gris Platino Oscuro   → descripciones, precios, etiquetas, texto secundario
+ *  - tec      Azul Tecnológico      → logo, navegación, enlaces secundarios, edición
+ *  - cian     Azul Cian             → botones principales (texto blanco)
+ * "plata-borde" y "*-hover" son matices de los mismos colores para bordes sutiles y estados.
+ */
+@theme {
+  --color-blanco: #ffffff;
+  --color-plata: #f5f5f7;
+  --color-plata-borde: #e5e5ea;
+  --color-carbon: #1d1d1f;
+  --color-platino: #6e6e73;
+  --color-tec: #0066cc;
+  --color-tec-hover: #004f9e;
+  --color-cian: #0077b6;
+  --color-cian-hover: #00639a;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter",
+    "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-blanco);
+  color: var(--color-carbon);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-tec) 18%, transparent);
+}
+
+@layer components {
+  /* Botón principal en forma de píldora */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-cian px-5 py-2.5 text-sm font-medium text-white
+      transition-colors duration-200 hover:bg-cian-hover focus-visible:outline-2 focus-visible:outline-offset-2
+      focus-visible:outline-cian disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  /* Botón secundario de contorno, también en forma de píldora */
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-plata-borde bg-blanco px-5 py-2.5
+      text-sm font-medium text-carbon transition-colors duration-200 hover:border-platino focus-visible:outline-2
+      focus-visible:outline-offset-2 focus-visible:outline-tec;
+  }
+
+  .link-tec {
+    @apply text-tec transition-colors hover:text-tec-hover hover:underline underline-offset-4;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-platino;
+  }
+
+  .field-input {
+    @apply w-full rounded-xl border border-plata-borde bg-blanco px-4 py-3 text-[15px] text-carbon
+      placeholder:text-platino/60 transition-shadow focus:border-tec focus:outline-none focus:ring-4
+      focus:ring-tec/15;
+  }
+
+  .panel {
+    @apply rounded-[28px] bg-plata;
+  }
 }
