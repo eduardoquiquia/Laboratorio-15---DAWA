@@ -1,30 +1,28 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Product, ApiResponse } from '@/types/product';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+import { apiFetch, ApiError } from '@/lib/api';
+import { requireSession } from '@/lib/session';
+import { formatPrice } from '@/lib/format';
+import type { Product } from '@/types/product';
+import ProductImage from '@/components/products/ProductImage';
+import BuyButton from '@/components/products/BuyButton';
 
 async function getProduct(id: string): Promise<Product | null> {
+  if (!/^\d+$/.test(id)) return null;
   try {
-    const res = await fetch(`${API_URL}/products/${id}`, {
-      cache: 'no-store',
-    });
-
-    if (!res.ok) return null;
-
-    const data: ApiResponse<Product> = await res.json();
-    return data.success ? data.data : null;
+    return await apiFetch<Product>(`/products/${id}`);
   } catch (error) {
-    console.error('Error fetching product:', error);
-    return null;
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
   }
 }
 
 export default async function ProductDetailPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  await requireSession();
   const { id } = await params;
   const product = await getProduct(id);
 
@@ -33,38 +31,38 @@ export default async function ProductDetailPage({
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <Link
-        href="/"
-        className="inline-block mb-6 text-gray-600 hover:text-gray-900 transition-colors"
-      >
-        ← Volver a productos
+    <div className="mx-auto max-w-6xl px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
+      <Link href="/" className="link-tec inline-flex items-center gap-1 text-[15px]">
+        <span aria-hidden>&lt;</span> Volver al catálogo
       </Link>
 
-      <div className="bg-white border border-gray-200 rounded-lg p-8">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">
-          {product.nombre}
-        </h1>
-
-        <div className="text-3xl font-bold text-gray-900 mb-6">
-          S/ {product.precio}
+      <section className="panel mt-6 grid gap-10 p-6 sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-14 lg:p-14">
+        <div className="overflow-hidden rounded-[22px] bg-blanco">
+          <ProductImage src={product.ImageUrl} alt={product.nombre} className="aspect-square w-full" />
         </div>
 
-        {product.descripcion && (
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">
-              Descripción
-            </h2>
-            <p className="text-gray-600 leading-relaxed">
-              {product.descripcion}
-            </p>
+        <div>
+          {product.Category && (
+            <Link
+              href={`/?categoria=${product.Category.id}`}
+              className="text-xs font-semibold uppercase tracking-[0.16em] text-platino hover:text-tec"
+            >
+              {product.Category.nombre}
+            </Link>
+          )}
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-carbon sm:text-5xl">
+            {product.nombre}
+          </h1>
+          <p className="mt-6 text-2xl font-medium text-platino">{formatPrice(product.precio)}</p>
+          <p className="mt-6 whitespace-pre-line text-[17px] leading-relaxed text-platino">
+            {product.descripcion || 'Este producto aún no tiene una descripción.'}
+          </p>
+
+          <div className="mt-10 border-t border-plata-borde pt-8">
+            <BuyButton productName={product.nombre} />
           </div>
-        )}
-
-        <div className="pt-6 border-t border-gray-200 text-sm text-gray-500">
-          ID del producto: {product.id}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

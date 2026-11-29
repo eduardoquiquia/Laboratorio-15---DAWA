@@ -1,55 +1,73 @@
-import Link from 'next/link';
-import { Product, ApiResponse } from '@/types/product';
+import { apiFetch } from '@/lib/api';
+import { requireSession } from '@/lib/session';
+import type { Category, Product } from '@/types/product';
+import CategoryFilter from '@/components/products/CategoryFilter';
+import ProductCard from '@/components/products/ProductCard';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
-
-async function getProducts(): Promise<Product[]> {
+async function getCatalog(categoryId: number | null) {
   try {
-    const res = await fetch(`${API_URL}/products`, {
-      cache: 'no-store',
-    });
-
-    if (!res.ok) return [];
-
-    const data: ApiResponse<Product[]> = await res.json();
-    return data.success ? data.data : [];
+    const query = categoryId ? `?categoryId=${categoryId}` : '';
+    const [products, categories] = await Promise.all([
+      apiFetch<Product[]>(`/products${query}`),
+      apiFetch<Category[]>('/categories'),
+    ]);
+    return { products, categories, error: null };
   } catch (error) {
-    console.error('Error fetching products:', error);
-    return [];
+    console.error('Error al obtener el catálogo:', error);
+    return { products: [], categories: [], error: 'No se pudo cargar el catálogo. Inténtalo nuevamente.' };
   }
 }
 
-export default async function HomePage() {
-  const products = await getProducts();
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ categoria?: string; acceso?: string }>;
+}) {
+  await requireSession();
+  const { categoria, acceso } = await searchParams;
+  const parsed = Number(categoria);
+  const categoryId = Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+
+  const { products, categories, error } = await getCatalog(categoryId);
+  const active = categories.find((c) => c.id === categoryId);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">Productos</h1>
+    <div className="mx-auto max-w-7xl px-5 pb-24 pt-14 sm:px-8 sm:pt-20">
+      {acceso === 'denegado' && (
+        <div role="alert" className="mb-10 rounded-2xl bg-plata px-5 py-4 text-sm text-carbon">
+          <span className="font-semibold">Acceso denegado.</span>{' '}
+          <span className="text-platino">Tu cuenta no tiene permisos para ingresar a esa sección.</span>
+        </div>
+      )}
 
-      {products.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <p className="text-gray-500">No hay productos disponibles</p>
+      <header className="max-w-3xl">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-platino">Catálogo</p>
+        <h1 className="mt-3 text-5xl font-semibold tracking-tight text-carbon sm:text-6xl">
+          {active ? active.nombre : 'Tecnología que inspira.'}
+        </h1>
+        <p className="mt-4 text-lg text-platino sm:text-xl">
+          {active?.descripcion ?? 'Descubre equipos seleccionados para estudiar, crear y trabajar sin límites.'}
+        </p>
+      </header>
+
+      <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <CategoryFilter categories={categories} activeId={categoryId} />
+        <p className="shrink-0 text-sm text-platino">
+          {products.length} {products.length === 1 ? 'producto' : 'productos'}
+        </p>
+      </div>
+
+      {error ? (
+        <div className="panel mt-10 px-6 py-16 text-center text-platino">{error}</div>
+      ) : products.length === 0 ? (
+        <div className="panel mt-10 px-6 py-16 text-center">
+          <p className="text-lg font-medium text-carbon">No hay productos en esta categoría</p>
+          <p className="mt-1 text-platino">Prueba con otra categoría o revisa todo el catálogo.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {products.map((product) => (
-            <Link
-              key={product.id}
-              href={`/products/${product.id}`}
-              className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-shadow"
-            >
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">
-                {product.nombre}
-              </h2>
-              <p className="text-2xl font-bold text-gray-900 mb-3">
-                S/ {product.precio}
-              </p>
-              {product.descripcion && (
-                <p className="text-gray-600 text-sm line-clamp-2">
-                  {product.descripcion}
-                </p>
-              )}
-            </Link>
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       )}
