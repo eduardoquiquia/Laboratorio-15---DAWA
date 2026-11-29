@@ -181,13 +181,13 @@ export default function AdminPanel({ products, categories }: { products: Product
         )}
 
         <div className="overflow-x-auto px-3 pb-4 sm:px-4">
-          <table className="w-full min-w-[640px] border-separate border-spacing-y-2 text-left">
+          <table className="w-full min-w-[720px] table-fixed border-separate border-spacing-y-2 text-left">
             <thead>
               <tr className="text-xs font-semibold uppercase tracking-wider text-platino">
                 <th className="px-4 py-2">Producto</th>
-                <th className="px-4 py-2">Categoría</th>
-                <th className="px-4 py-2">Precio</th>
-                <th className="px-4 py-2 text-right">Acciones</th>
+                <th className="w-[120px] px-4 py-2">Categoría</th>
+                <th className="w-[120px] px-4 py-2">Precio</th>
+                <th className="w-[236px] px-4 py-2 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -222,9 +222,9 @@ export default function AdminPanel({ products, categories }: { products: Product
                             setConfirmId(null);
                             if (editingId === product.id) reset();
                           })}
-                          className="rounded-full bg-carbon px-3.5 py-1.5 font-medium text-blanco hover:bg-carbon/85"
+                          className="rounded-full bg-carbon px-3 py-1.5 font-medium text-blanco hover:bg-carbon/85"
                         >
-                          Sí, eliminar
+                          Eliminar
                         </button>
                         <button type="button" onClick={() => setConfirmId(null)} className="link-tec px-1">No</button>
                       </div>
